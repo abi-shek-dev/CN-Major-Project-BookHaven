@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Books — BookHaven{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <!-- Header & Search -->
+  <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl font-bold text-white">
+        {% if selected_category %}
+          {{ selected_category.icon }} {{ selected_category.name }}
+        {% elif book_type == 'bestseller' %}
+          🏆 Bestsellers
+        {% elif book_type == 'new' %}
+          ✨ New Arrivals
+        {% elif book_type == 'audio' %}
+          🎧 Audiobooks
+        {% elif search_query %}
+          Search Results for "{{ search_query }}"
+        {% else %}
+          All Books
+        {% endif %}
+      </h1>
+      <p class="text-gray-400 mt-2">{{ total_results }} books found</p>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="flex flex-col sm:flex-row gap-3">
+      <form method="get" class="flex gap-2">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+        {% if book_type %}<input type="hidden" name="type" value="{{ book_type }}">{% endif %}
+        
+        <div class="relative">
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Search books, authors..." 
+                 class="w-full sm:w-64 pl-10 pr-4 py-2 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors">
+          <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        
+        <select name="sort" onchange="this.form.submit()" class="px-4 py-2 bg-gray-900 border border-white/10 rounded-xl text-white focus:outline-none focus:border-violet-500 transition-colors appearance-none pr-8">
+          <option value="newest" {% if sort_by == 'newest' or not sort_by %}selected{% endif %}>Newest</option>
+          <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <!-- Book Grid -->
+  {% if books %}
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+    {% for book in books %}
+      {% include 'store/components/book_card.html' %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Empty State -->
+  <div class="text-center py-20 glass-card rounded-2xl border border-white/5">
+    <div class="text-6xl mb-4">🔍</div>
+    <h3 class="text-xl font-bold text-white mb-2">No books found</h3>
+    <p class="text-gray-400 mb-6">Try adjusting your filters or search query.</p>
+    <a href="{% url 'book_list' %}" class="px-6 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors">Clear All Filters</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

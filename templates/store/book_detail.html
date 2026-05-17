@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} by {{ book.author }} — BookHaven{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  
+  <!-- Breadcrumbs -->
+  <nav class="flex text-sm text-gray-500 mb-8" aria-label="Breadcrumb">
+    <ol class="inline-flex items-center space-x-1 md:space-x-3">
+      <li class="inline-flex items-center">
+        <a href="{% url 'home' %}" class="hover:text-violet-400 transition-colors">Home</a>
+      </li>
+      <li><div class="flex items-center"><span class="mx-2">/</span><a href="{% url 'book_list' %}" class="hover:text-violet-400 transition-colors">Books</a></div></li>
+      <li><div class="flex items-center"><span class="mx-2">/</span><a href="{% url 'book_list' %}?category={{ book.category.slug }}" class="hover:text-violet-400 transition-colors">{{ book.category.name }}</a></div></li>
+      <li aria-current="page"><div class="flex items-center"><span class="mx-2">/</span><span class="text-gray-300 truncate max-w-xs">{{ book.title }}</span></div></li>
+    </ol>
+  </nav>
+
+  <div class="grid md:grid-cols-12 gap-10">
+    
+    <!-- Left Column: Cover & Quick Actions -->
+    <div class="md:col-span-4 lg:col-span-3">
+      <div class="sticky top-24">
+        <!-- Cover -->
+        <div class="glass-card rounded-2xl overflow-hidden shadow-2xl border border-white/10 mb-6 group relative">
+          {% if book.get_cover %}
+          <img src="{{ book.get_cover }}" alt="{{ book.title }}" class="w-full h-auto object-cover" />
+          {% else %}
+          <div class="w-full aspect-[2/3] flex flex-col items-center justify-center p-6 text-center" style="background: linear-gradient(135deg, #4c1d95, #1e1b4b);">
+            <span class="text-7xl mb-4">📚</span>
+            <span class="text-white font-serif font-bold text-xl">{{ book.title }}</span>
+          </div>
+          {% endif %}
+          
+          <!-- Badges Overlay -->
+          <div class="absolute top-3 left-3 flex flex-col gap-2">
+            {% if book.is_best_seller %}<span class="bg-amber-400/90 text-amber-950 text-xs px-3 py-1 rounded-full font-bold backdrop-blur-sm shadow-lg">🏆 Bestseller</span>{% endif %}
+            {% if book.is_new_arrival %}<span class="bg-emerald-400/90 text-emerald-950 text-xs px-3 py-1 rounded-full font-bold backdrop-blur-sm shadow-lg">✨ New Arrival</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-3">
+          <form action="{% url 'add_to_cart' book.pk %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="w-full flex items-center justify-center gap-2 py-3.5 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all btn-glow" {% if not book.is_in_stock %}disabled{% endif %}>
+              {% if book.is_in_stock %}
+                🛒 Add to Cart — ₹{{ book.price }}
+              {% else %}
+                Out of Stock
+              {% endif %}
+            </button>
+          </form>
+          
+          {% if user.is_authenticated %}
+          <form action="{% url 'toggle_wishlist' book.pk %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 glass-card hover:bg-white/10 text-white font-medium rounded-xl transition-colors border border-white/10">
+              {% if in_wishlist %}
+                💔 Remove from Wishlist
+              {% else %}
+                ❤️ Add to Wishlist
+              {% endif %}
+            </button>
+          </form>
+          {% else %}
+          <a href="{% url 'login' %}?next={{ request.path }}" class="w-full flex items-center justify-center gap-2 py-3 glass-card hover:bg-white/10 text-white font-medium rounded-xl transition-colors border border-white/10 text-center">
+            ❤️ Login to Wishlist
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Details & Reviews -->
+    <div class="md:col-span-8 lg:col-span-9">
+      
+      <!-- Book Header -->
+      <div class="mb-8 border-b border-white/10 pb-8">
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-white mb-2">{{ book.title }}</h1>
+        <p class="text-xl text-violet-300 mb-4">by <span class="font-semibold text-white">{{ book.author }}</span></p>
+        
+        <div class="flex flex-wrap items-center gap-6 text-sm text-gray-400">
+          <!-- Rating -->
+          <div class="flex items-center gap-1.5">
+            <div class="flex text-amber-400">
+              {% for i in book.get_star_range %}
+              <svg class="w-4 h-4 {% if forloop.counter > book.rating|floatformat:'0'|add:'0' %}text-gray-700{% endif %}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              {% endfor %}
+            </div>
+            <span class="font-medium text-gray-300">{{ book.rating }}</span>
+            <span>({{ reviews.count }} reviews)</span>
+          </div>
+          
+          <div class="w-1 h-1 bg-gray-600 rounded-full"></div>
+          
+          <div class="flex items-center gap-1.5">
+            <span>{{ book.category.icon }}</span>
+            <a href="{% url 'book_list' %}?category={{ book.category.slug }}" class="hover:text-violet-400 transition-colors">{{ book.category.name }}</a>
+          </div>
+          
+          {% if book.pages %}
+          <div class="w-1 h-1 bg-gray-600 rounded-full"></div>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>{{ book.pages }} pages</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- AI Summary Banner -->
+      <div class="mb-8">
+        <div class="glass-card rounded-2xl p-6 border border-violet-500/30 bg-gradient-to-r from-violet-900/20 to-purple-900/10">
+          <div class="flex items-start gap-4">
+            <div class="text-4xl animate-float">🤖</div>
+            <div class="flex-1">
+              <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                AI Summary
+                <span class="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-[10px] uppercase font-bold tracking-wider rounded-full border border-violet-500/30">Powered by Gemini</span>
+              </h3>
+              
+              <div id="ai-summary-container" class="mt-3">
+                <button onclick="fetchAISummary({{ book.pk }})" id="ai-summary-btn" class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 text-white text-sm font-medium rounded-lg transition-all">
+                  <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  Generate Summary
+                </button>
+                
+                <div id="ai-summary-loading" class="hidden flex items-center gap-3 text-violet-300 text-sm">
+                  <svg class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                  Gemini is reading the book...
+                </div>
+                
+                <div id="ai-summary-content" class="hidden text-gray-300 text-sm md:text-base leading-relaxed bg-black/30 p-4 rounded-xl border border-white/5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-12">
+        <h2 class="text-2xl font-bold text-white mb-4 font-serif">Synopsis</h2>
+        <div class="prose prose-invert prose-violet max-w-none text-gray-300 leading-relaxed">
+          {{ book.description|linebreaks }}
+        </div>
+      </div>
+
+      <!-- Details Grid -->
+      <div class="mb-12 glass-card rounded-2xl p-6 border border-white/5">
+        <h2 class="text-xl font-bold text-white mb-4">Product Details</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+          <div>
+            <div class="text-gray-500 mb-1">ISBN</div>
+            <div class="text-gray-200 font-medium">{{ book.isbn|default:"N/A" }}</div>
+          </div>
+          <div>
+            <div class="text-gray-500 mb-1">Publisher Year</div>
+            <div class="text-gray-200 font-medium">{{ book.published_year|default:"Unknown" }}</div>
+          </div>
+          <div>
+            <div class="text-gray-500 mb-1">Language</div>
+            <div class="text-gray-200 font-medium">{{ book.language }}</div>
+          </div>
+          <div>
+            <div class="text-gray-500 mb-1">Stock Status</div>
+            <div class="font-medium {% if book.is_in_stock %}text-emerald-400{% else %}text-red-400{% endif %}">
+              {% if book.is_in_stock %}In Stock ({{ book.stock }}){% else %}Out of Stock{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews Section -->
+      <div class="mb-12">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold text-white font-serif">Community Reviews</h2>
+          <span class="bg-white/10 text-white px-3 py-1 rounded-full text-sm">{{ reviews.count }} Reviews</span>
+        </div>
+
+        <!-- Write Review Form -->
+        {% if user.is_authenticated %}
+          {% if not user_reviewed %}
+          <div class="glass-card rounded-2xl p-6 border border-white/5 mb-8">
+            <h3 class="font-bold text-white mb-4">Write a Review</h3>
+            <form action="{% url 'submit_review' book.pk %}" method="post">
+              {% csrf_token %}
+              <div class="mb-4 flex items-center gap-2">
+                <label class="text-gray-300 text-sm">Rating:</label>
+                <div class="star-rating flex flex-row-reverse justify-end gap-1">
+                  <input type="radio" id="star5" name="rating" value="5" class="peer hidden" checked />
+                  <label for="star5" class="cursor-pointer text-gray-600 peer-checked:text-amber-400 hover:text-amber-400 text-xl transition-colors">★</label>
+                  
+                  <input type="radio" id="star4" name="rating" value="4" class="peer hidden" />
+                  <label for="star4" class="cursor-pointer text-gray-600 peer-checked:text-amber-400 hover:text-amber-400 text-xl transition-colors">★</label>
+                  
+                  <input type="radio" id="star3" name="rating" value="3" class="peer hidden" />
+                  <label for="star3" class="cursor-pointer text-gray-600 peer-checked:text-amber-400 hover:text-amber-400 text-xl transition-colors">★</label>
+                  
+                  <input type="radio" id="star2" name="rating" value="2" class="peer hidden" />
+                  <label for="star2" class="cursor-pointer text-gray-600 peer-checked:text-amber-400 hover:text-amber-400 text-xl transition-colors">★</label>
+                  
+                  <input type="radio" id="star1" name="rating" value="1" class="peer hidden" />
+                  <label for="star1" class="cursor-pointer text-gray-600 peer-checked:text-amber-400 hover:text-amber-400 text-xl transition-colors">★</label>
+                </div>
+              </div>
+              <textarea name="comment" rows="3" required placeholder="What did you think about this book?" class="w-full px-4 py-3 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors mb-4"></textarea>
+              <button type="submit" class="px-6 py-2 bg-violet-600 hover:bg-violet-500 text-white font-medium rounded-lg transition-colors">Publish Review</button>
+            </form>
+          </div>
+          {% else %}
+          <div class="bg-emerald-900/20 border border-emerald-500/20 text-emerald-300 px-4 py-3 rounded-xl mb-8 flex items-center gap-2 text-sm">
+            ✅ You have already reviewed this book. Thank you!
+          </div>
+          {% endif %}
+        {% else %}
+        <div class="glass-card rounded-2xl p-6 border border-white/5 mb-8 text-center">
+          <p class="text-gray-400 mb-4">Please log in to share your thoughts.</p>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="inline-block px-6 py-2 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg transition-colors">Login to Review</a>
+        </div>
+        {% endif %}
+
+        <!-- Review List -->
+        <div class="space-y-4">
+          {% for review in reviews %}
+          <div class="glass-card rounded-2xl p-5 border border-white/5">
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-600 to-purple-800 flex items-center justify-center text-white font-bold shadow-lg">
+                  {{ review.user.username|first|upper }}
+                </div>
+                <div>
+                  <div class="font-bold text-white text-sm">{{ review.user.get_full_name|default:review.user.username }}</div>
+                  <div class="text-xs text-gray-500">{{ review.created_at|date:"M d, Y" }}</div>
+                </div>
+              </div>
+              <div class="flex text-amber-400 text-sm">
+                {% for i in "12345" %}
+                <span class="{% if forloop.counter > review.rating %}text-gray-700{% endif %}">★</span>
+                {% endfor %}
+              </div>
+            </div>
+            <p class="text-gray-300 text-sm leading-relaxed mt-3">{{ review.comment|linebreaksbr }}</p>
+          </div>
+          {% empty %}
+          <div class="text-center py-8 text-gray-500">
+            No reviews yet. Be the first to share your thoughts!
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Related Books -->
+  {% if related %}
+  <div class="mt-16 border-t border-white/10 pt-12">
+    <h2 class="text-2xl font-bold text-white font-serif mb-6">You might also like</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {% for book in related %}
+        {% include 'store/components/book_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Dynamic AI Summary Fetch via AJAX
+  function fetchAISummary(bookId) {
+    const btn = document.getElementById('ai-summary-btn');
+    const loading = document.getElementById('ai-summary-loading');
+    const content = document.getElementById('ai-summary-content');
+
+    btn.classList.add('hidden');
+    loading.classList.remove('hidden');
+    content.classList.add('hidden');
+
+    fetch(`/books/${bookId}/summary/`)
+      .then(response => response.json())
+      .then(data => {
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+        
+        if (data.success) {
+          content.innerHTML = data.summary;
+        } else {
+          content.innerHTML = `<span class="text-red-400">${data.error}</span>`;
+          btn.classList.remove('hidden');
+          btn.innerText = 'Try Again';
+        }
+      })
+      .catch(err => {
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+        content.innerHTML = '<span class="text-red-400">Network error. Please try again later.</span>';
+        btn.classList.remove('hidden');
+        btn.innerText = 'Try Again';
+      });
+  }
+</script>
+<style>
+  /* Star Rating CSS Hack for form */
+  .star-rating input:checked ~ label,
+  .star-rating label:hover,
+  .star-rating label:hover ~ label {
+    color: #fbbf24; /* amber-400 */
+  }
+</style>
+{% endblock %}

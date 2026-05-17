@@ -1,0 +1,111 @@
+/* 
+  BookHaven - Custom Styles
+  Builds upon Tailwind for animations, scrollbars, and complex effects 
+*/
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #030712; /* gray-950 */
+}
+::-webkit-scrollbar-thumb {
+  background: #4c1d95; /* violet-900 */
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6d28d9; /* violet-700 */
+}
+
+/* Base custom scrollbar class for elements */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 3px;
+}
+
+/* ── Layout & UI Helpers ── */
+body {
+  overflow-x: hidden;
+}
+
+.glass-card {
+  background: rgba(17, 24, 39, 0.6); /* gray-900 with opacity */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.btn-glow {
+  box-shadow: 0 0 15px -3px rgba(139, 92, 246, 0.4);
+}
+.btn-glow:hover {
+  box-shadow: 0 0 25px -3px rgba(139, 92, 246, 0.6);
+  transform: translateY(-2px);
+}
+
+/* ── Hero Background Effects ── */
+.hero-bg {
+  background: radial-gradient(circle at top right, rgba(76, 29, 149, 0.15), transparent 40%),
+              radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1), transparent 40%);
+}
+
+.hero-grid {
+  background-size: 50px 50px;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  mask-image: radial-gradient(circle at center, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);
+}
+
+/* ── Navbar Scrolled State ── */
+.navbar-transparent {
+  background: transparent;
+}
+.navbar-scrolled {
+  background: rgba(3, 7, 18, 0.85); /* gray-950 */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Animations ── */
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.toast-item {
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ── Light Mode Overrides (Optional / Foundational) ── */
+/* 
+   We default to dark mode in this app. 
+   Light mode toggling is handled by Tailwind 'dark:...' classes usually,
+   but since the design is explicitly dark-first, we'll keep the dark aesthetics
+   as the primary experience per the "modern SaaS dark mode" requirement. 
+*/
+html[data-theme="light"] body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+html[data-theme="light"] .glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+html[data-theme="light"] .hero-grid {
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+}
+html[data-theme="light"] .navbar-scrolled {
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom-color: rgba(0, 0, 0, 0.1);
+}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Successful — BookHaven{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-20 text-center">
+  <div class="glass-card rounded-3xl p-8 md:p-12 border border-emerald-500/30 bg-gradient-to-b from-emerald-900/10 to-transparent relative overflow-hidden">
+    <!-- Confetti / Success graphic (CSS based) -->
+    <div class="absolute -top-10 -right-10 w-40 h-40 bg-emerald-500/20 blur-3xl rounded-full"></div>
+    <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-violet-500/20 blur-3xl rounded-full"></div>
+    
+    <div class="relative z-10">
+      <div class="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-500/30">
+        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      
+      <h1 class="font-serif text-4xl font-bold text-white mb-4">Order Confirmed!</h1>
+      <p class="text-gray-300 text-lg mb-8">Thank you for your purchase, {{ order.full_name }}. Your books will be on their way soon.</p>
+      
+      <div class="bg-black/20 border border-white/5 rounded-xl p-6 text-left mb-8 max-w-sm mx-auto">
+        <div class="flex justify-between mb-2">
+          <span class="text-gray-400 text-sm">Order Number</span>
+          <span class="text-white font-bold text-sm">#{{ order.id }}</span>
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="text-gray-400 text-sm">Date</span>
+          <span class="text-white font-bold text-sm">{{ order.ordered_at|date:"M d, Y" }}</span>
+        </div>
+        <div class="flex justify-between border-t border-white/10 pt-2 mt-2">
+          <span class="text-gray-400 text-sm">Total Paid</span>
+          <span class="text-emerald-400 font-bold text-sm">₹{{ order.total_amount }}</span>
+        </div>
+      </div>
+      
+      <div class="flex flex-col sm:flex-row justify-center gap-4">
+        {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-xl transition-colors">View Order History</a>
+        {% endif %}
+        <a href="{% url 'book_list' %}" class="px-8 py-3 bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-xl transition-colors btn-glow">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

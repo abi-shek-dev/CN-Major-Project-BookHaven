@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}BookHaven — Your AI-Powered Book Universe{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO SECTION ═══════════════════════════════════════════════════════ -->
+<section class="relative min-h-screen flex items-center overflow-hidden pt-8">
+  <!-- Animated background -->
+  <div class="absolute inset-0 hero-bg"></div>
+  <div class="absolute inset-0 hero-grid opacity-20"></div>
+  <!-- Floating orbs -->
+  <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-violet-600/20 rounded-full blur-3xl animate-float"></div>
+  <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl" style="animation: float 4s ease-in-out infinite reverse;"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-violet-800/10 rounded-full blur-3xl"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-12 items-center">
+    <!-- Left: Text -->
+    <div class="animate-fade-in">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 text-sm font-medium mb-6">
+        <span class="w-2 h-2 bg-violet-400 rounded-full animate-pulse"></span>
+        AI-Powered Summaries Now Live ✨
+      </div>
+      <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6">
+        <span class="text-white">Discover Your</span><br/>
+        <span class="bg-gradient-to-r from-violet-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">Next Great</span><br/>
+        <span class="text-white">Read</span>
+      </h1>
+      <p class="text-gray-400 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">
+        Millions of books. AI-powered summaries. Curated picks just for you. Your perfect reading journey starts here.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a href="{% url 'book_list' %}" class="inline-flex items-center gap-2 px-7 py-3.5 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all btn-glow text-base">
+          Explore Books
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="{% url 'book_list' %}?type=bestseller" class="inline-flex items-center gap-2 px-7 py-3.5 glass-card hover:bg-white/10 text-white font-semibold rounded-xl transition-all text-base">
+          🏆 Bestsellers
+        </a>
+      </div>
+
+      <!-- Stats row -->
+      <div class="flex gap-8 mt-10 pt-8 border-t border-white/10">
+        <div>
+          <div class="text-3xl font-bold text-white">{{ total_books }}+</div>
+          <div class="text-gray-500 text-sm mt-0.5">Books Available</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold text-white">{{ total_authors }}+</div>
+          <div class="text-gray-500 text-sm mt-0.5">Authors</div>
+        </div>
+        <div>
+          <div class="text-3xl font-bold text-white">AI</div>
+          <div class="text-gray-500 text-sm mt-0.5">Smart Summaries</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Featured Book Stack -->
+    <div class="hidden lg:flex justify-center items-center relative">
+      <div class="book-stack relative w-64 h-80">
+        {% for book in featured_books %}
+        <div class="book-card-hero absolute glass-card rounded-2xl overflow-hidden shadow-2xl border border-white/10 transition-all duration-500 hover:scale-105"
+             style="width:180px; height:240px; {{ forloop.counter0|divisibleby:3|yesno:'left:60px;bottom:0;z-index:3,left:30px;bottom:20px;z-index:2,left:0;bottom:40px;z-index:1' }}">
+          {% if book.get_cover %}
+          <img src="{{ book.get_cover }}" alt="{{ book.title }}" class="w-full h-full object-cover" />
+          {% else %}
+          <div class="w-full h-full bg-gradient-to-br from-violet-800 to-purple-900 flex flex-col items-center justify-center p-4 text-center">
+            <span class="text-4xl mb-2">📚</span>
+            <span class="text-white font-bold text-sm">{{ book.title }}</span>
+          </div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <!-- Placeholder stack when no featured books -->
+        <div class="absolute glass-card rounded-2xl border border-white/10 shadow-2xl" style="width:180px;height:240px;left:60px;bottom:0;z-index:3;background:linear-gradient(135deg,#4c1d95,#1e1b4b)">
+          <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center gap-3">
+            <span class="text-5xl">📚</span>
+            <span class="text-violet-300 font-serif font-bold">Your Library</span>
+          </div>
+        </div>
+        <div class="absolute glass-card rounded-2xl border border-white/10 shadow-xl" style="width:180px;height:240px;left:30px;bottom:20px;z-index:2;background:linear-gradient(135deg,#5b21b6,#2e1065)"></div>
+        <div class="absolute glass-card rounded-2xl border border-white/10 shadow-lg"   style="width:180px;height:240px;left:0;bottom:40px;z-index:1;background:linear-gradient(135deg,#6d28d9,#1e1b4b)"></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-gray-600 animate-bounce">
+    <span class="text-xs">Scroll</span>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+  </div>
+</section>
+
+<!-- ═══ CATEGORIES ═════════════════════════════════════════════════════════ -->
+<section class="py-16 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-10">
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-3">Browse by Genre</h2>
+      <p class="text-gray-500">Find exactly what you're looking for</p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {% for cat in featured_cats %}
+      <a href="{% url 'book_list' %}?category={{ cat.slug }}"
+         class="group glass-card rounded-2xl p-4 text-center hover:bg-violet-600/20 hover:border-violet-500/40 border border-white/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
+        <div class="text-3xl mb-2 group-hover:scale-110 transition-transform duration-300">{{ cat.icon }}</div>
+        <div class="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">{{ cat.name }}</div>
+        <div class="text-xs text-gray-600 mt-0.5">{{ cat.get_book_count }} books</div>
+      </a>
+      {% empty %}
+      <div class="col-span-full text-center py-8 text-gray-600">No categories yet. <a href="/admin/" class="text-violet-400 hover:underline">Add via admin →</a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BESTSELLERS ════════════════════════════════════════════════════════ -->
+{% if best_sellers %}
+<section class="py-16 px-4 bg-gradient-to-b from-transparent via-gray-900/30 to-transparent">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <div class="flex items-center gap-2 text-amber-400 text-sm font-medium mb-2">
+          <span>🏆</span> BESTSELLERS
+        </div>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-white">Most Loved Books</h2>
+      </div>
+      <a href="{% url 'book_list' %}?type=bestseller" class="hidden sm:flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-sm font-medium transition-colors">
+        View all <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 gap-5">
+      {% for book in best_sellers %}
+      {% include 'store/components/book_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ NEW ARRIVALS ═══════════════════════════════════════════════════════ -->
+{% if new_arrivals %}
+<section class="py-16 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <div class="flex items-center gap-2 text-emerald-400 text-sm font-medium mb-2">
+          <span>✨</span> FRESH PICKS
+        </div>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-white">New Arrivals</h2>
+      </div>
+      <a href="{% url 'book_list' %}?type=new" class="hidden sm:flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-sm font-medium transition-colors">
+        View all <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-5">
+      {% for book in new_arrivals %}
+      {% include 'store/components/book_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ AI FEATURE BANNER ══════════════════════════════════════════════════ -->
+<section class="py-16 px-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-900/60 via-purple-900/40 to-gray-900/60 border border-violet-500/20 p-8 md:p-12">
+      <div class="absolute top-0 right-0 w-80 h-80 bg-violet-600/10 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-60 h-60 bg-purple-600/10 rounded-full blur-3xl"></div>
+      <div class="relative flex flex-col md:flex-row items-center gap-8">
+        <div class="text-7xl animate-float">🤖</div>
+        <div class="flex-1 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-300 text-xs font-medium mb-4">
+            ✨ Powered by Google Gemini
+          </div>
+          <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-4">AI Book Summaries</h2>
+          <p class="text-gray-400 text-lg leading-relaxed mb-6">
+            Get instant, beautifully written summaries for any book — themes, plot, characters, and why you'll love it. Just one click away on every book page.
+          </p>
+          <a href="{% url 'book_list' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all btn-glow">
+            Try AI Summary
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ AUDIOBOOKS ════════════════════════════════════════════════════════ -->
+{% if audiobooks %}
+<section class="py-16 px-4 bg-gradient-to-b from-transparent via-gray-900/30 to-transparent">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <div class="flex items-center gap-2 text-blue-400 text-sm font-medium mb-2">
+          <span>🎧</span> LISTEN & LEARN
+        </div>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-white">Audiobooks</h2>
+      </div>
+      <a href="{% url 'book_list' %}?type=audio" class="hidden sm:flex items-center gap-1.5 text-violet-400 hover:text-violet-300 text-sm font-medium transition-colors">
+        View all <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+      {% for book in audiobooks %}
+      {% include 'store/components/book_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ WHY BOOKHAVEN ══════════════════════════════════════════════════════ -->
+<section class="py-16 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-12">
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-3">Why BookHaven?</h2>
+      <p class="text-gray-500 max-w-xl mx-auto">Everything you need for a perfect reading experience, in one beautifully crafted platform.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for feature in features %}
+      {% endfor %}
+      <div class="glass-card rounded-2xl p-6 border border-white/5 hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1 group">
+        <div class="text-3xl mb-4 group-hover:scale-110 transition-transform">🤖</div>
+        <h3 class="font-bold text-white mb-2">AI-Powered Summaries</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Instant Gemini-powered summaries for every book. Themes, insights, and who'll love it.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6 border border-white/5 hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1 group">
+        <div class="text-3xl mb-4 group-hover:scale-110 transition-transform">⭐</div>
+        <h3 class="font-bold text-white mb-2">Real Reader Reviews</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Authentic ratings and reviews from our community of passionate readers.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6 border border-white/5 hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1 group">
+        <div class="text-3xl mb-4 group-hover:scale-110 transition-transform">🛒</div>
+        <h3 class="font-bold text-white mb-2">Seamless Shopping</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Add to cart, wishlist, and checkout in seconds. Clean, distraction-free experience.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6 border border-white/5 hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1 group">
+        <div class="text-3xl mb-4 group-hover:scale-110 transition-transform">🎧</div>
+        <h3 class="font-bold text-white mb-2">Audiobook Collection</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">An ever-growing library of audiobooks for those who love to listen on the go.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6 border border-white/5 hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1 group">
+        <div class="text-3xl mb-4 group-hover:scale-110 transition-transform">❤️</div>
+        <h3 class="font-bold text-white mb-2">Personal Wishlist</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Save books you love for later. Never lose track of a great recommendation again.</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6 border border-white/5 hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1 group">
+        <div class="text-3xl mb-4 group-hover:scale-110 transition-transform">🌙</div>
+        <h3 class="font-bold text-white mb-2">Dark & Light Mode</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Read comfortably any time of day with a beautiful dark or light interface, your choice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

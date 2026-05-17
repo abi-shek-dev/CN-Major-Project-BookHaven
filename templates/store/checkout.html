@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout — BookHaven{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="mb-8">
+    <a href="{% url 'cart' %}" class="text-sm text-gray-400 hover:text-white transition-colors">← Back to Cart</a>
+    <h1 class="font-serif text-3xl font-bold text-white mt-4">Checkout</h1>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-8">
+    
+    <!-- Checkout Form -->
+    <div class="lg:col-span-7 xl:col-span-8">
+      <div class="glass-card rounded-2xl p-6 md:p-8 border border-white/5">
+        <h2 class="text-xl font-bold text-white mb-6">Shipping Information</h2>
+        
+        <form id="checkout-form" method="post" action="{% url 'checkout' %}">
+          {% csrf_token %}
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+              <input type="text" name="full_name" value="{{ pre_fill.full_name|default:'' }}" required
+                     class="w-full px-4 py-3 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors" placeholder="John Doe">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+              <input type="email" name="email" value="{{ pre_fill.email|default:'' }}" required
+                     class="w-full px-4 py-3 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors" placeholder="john@example.com">
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-300 mb-2">Delivery Address</label>
+            <textarea name="address" rows="3" required
+                      class="w-full px-4 py-3 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors" placeholder="123 Book St, Apt 4B..."></textarea>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">City</label>
+              <input type="text" name="city" required
+                     class="w-full px-4 py-3 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors" placeholder="New York">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-300 mb-2">ZIP / Postal Code</label>
+              <input type="text" name="pincode" required
+                     class="w-full px-4 py-3 bg-gray-900 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-violet-500 transition-colors" placeholder="10001">
+            </div>
+          </div>
+
+          <h2 class="text-xl font-bold text-white mb-6 pt-6 border-t border-white/5">Payment Method</h2>
+          
+          <div class="mb-8">
+            <div class="p-4 border border-violet-500/30 bg-violet-500/10 rounded-xl flex items-start gap-3">
+              <input type="radio" checked disabled class="mt-1">
+              <div>
+                <p class="font-bold text-white text-sm">Dummy Checkout Mode</p>
+                <p class="text-xs text-gray-400 mt-1">No real payment will be processed. This is for demonstration purposes only.</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-4 bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-xl transition-all btn-glow text-lg">
+            Complete Order (₹{{ total }})
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lg:col-span-5 xl:col-span-4">
+      <div class="glass-card rounded-2xl p-6 border border-white/5 sticky top-24">
+        <h2 class="text-lg font-bold text-white mb-6">Order Summary</h2>
+        
+        <div class="space-y-4 mb-6 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
+          {% for item in items %}
+          <div class="flex gap-4">
+            <div class="w-16 h-20 bg-gray-900 rounded-lg overflow-hidden flex-shrink-0 relative">
+              {% if item.book.get_cover %}
+              <img src="{{ item.book.get_cover }}" alt="" class="w-full h-full object-cover">
+              {% else %}
+              <div class="w-full h-full flex items-center justify-center bg-violet-900 text-xs">📚</div>
+              {% endif %}
+              <span class="absolute -top-1 -right-1 w-4 h-4 bg-gray-700 text-white text-[10px] rounded-full flex items-center justify-center font-bold">{{ item.quantity }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-semibold text-white truncate">{{ item.book.title }}</h4>
+              <p class="text-xs text-gray-500">{{ item.book.author }}</p>
+              <p class="text-sm text-violet-400 font-bold mt-1">₹{{ item.get_subtotal }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        
+        <div class="space-y-3 text-sm border-t border-white/10 pt-4 mb-2">
+          <div class="flex justify-between text-gray-400">
+            <span>Subtotal</span>
+            <span>₹{{ total }}</span>
+          </div>
+          <div class="flex justify-between text-gray-400">
+            <span>Shipping</span>
+            <span class="text-emerald-400">Free</span>
+          </div>
+        </div>
+        
+        <div class="border-t border-white/10 pt-4 flex justify-between items-end">
+          <span class="font-bold text-white text-lg">Total</span>
+          <span class="font-bold text-2xl text-violet-400">₹{{ total }}</span>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BookHaven — Your AI-Powered Book Universe{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Discover millions of books with AI-powered summaries, curated picks, and seamless shopping.{% endblock %}" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+          colors: {
+            brand: { 50:'#f5f3ff', 100:'#ede9fe', 200:'#ddd6fe', 300:'#c4b5fd', 400:'#a78bfa', 500:'#8b5cf6', 600:'#7c3aed', 700:'#6d28d9', 800:'#5b21b6', 900:'#4c1d95' },
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.4s ease-out',
+            'float': 'float 3s ease-in-out infinite',
+            'shimmer': 'shimmer 1.5s infinite',
+          },
+          keyframes: {
+            fadeIn:  { from:{ opacity:0 }, to:{ opacity:1 } },
+            slideUp: { from:{ opacity:0, transform:'translateY(20px)' }, to:{ opacity:1, transform:'translateY(0)' } },
+            float:   { '0%,100%':{ transform:'translateY(0)' }, '50%':{ transform:'translateY(-8px)' } },
+            shimmer: { '0%':{ backgroundPosition:'-200% 0' }, '100%':{ backgroundPosition:'200% 0' } },
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-gray-950 text-gray-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 navbar-transparent">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="{% url 'home' %}" class="flex items-center gap-2 group">
+        <span class="text-2xl animate-float inline-block">📚</span>
+        <span class="font-serif text-xl font-bold bg-gradient-to-r from-violet-400 to-purple-300 bg-clip-text text-transparent group-hover:from-violet-300 group-hover:to-pink-300 transition-all">BookHaven</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center gap-1">
+        <a href="{% url 'home' %}" class="nav-link">Home</a>
+        <a href="{% url 'book_list' %}" class="nav-link">Books</a>
+        <a href="{% url 'book_list' %}?type=bestseller" class="nav-link">Bestsellers</a>
+        <a href="{% url 'book_list' %}?type=new" class="nav-link">New Arrivals</a>
+        <a href="{% url 'book_list' %}?type=audio" class="nav-link">Audiobooks</a>
+        <!-- Categories Dropdown -->
+        <div class="relative group">
+          <button class="nav-link flex items-center gap-1">
+            Categories
+            <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="absolute top-full left-0 mt-2 w-52 glass-card rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
+            {% for cat in categories %}
+            <a href="{% url 'book_list' %}?category={{ cat.slug }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/10 rounded-lg mx-1 transition-colors">
+              <span>{{ cat.icon }}</span>{{ cat.name }}
+            </a>
+            {% empty %}
+            <span class="px-4 py-2 text-sm text-gray-500">No categories yet</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <!-- Search -->
+        <a href="{% url 'book_list' %}" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors" title="Search">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </a>
+
+        <!-- Cart -->
+        <a href="{% url 'cart' %}" class="relative p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors" title="Cart">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          {% if cart_count > 0 %}
+          <span id="cart-badge" class="absolute -top-1 -right-1 bg-violet-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold animate-pulse">{{ cart_count }}</span>
+          {% else %}
+          <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-violet-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full font-bold">0</span>
+          {% endif %}
+        </a>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors" title="Toggle theme">
+          <svg id="icon-dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-light" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+
+        <!-- Auth -->
+        {% if user.is_authenticated %}
+        <div class="relative group hidden md:block">
+          <button class="flex items-center gap-2 pl-1 pr-3 py-1.5 rounded-full glass-card hover:bg-white/10 transition-all text-sm">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center text-xs font-bold">
+              {{ user.first_name|first|upper|default:user.username|first|upper }}
+            </div>
+            <span class="text-gray-300">{{ user.first_name|default:user.username }}</span>
+          </button>
+          <div class="absolute top-full right-0 mt-2 w-48 glass-card rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
+            <a href="{% url 'profile' %}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/10 rounded-lg mx-1 transition-colors">👤 My Profile</a>
+            <a href="{% url 'profile' %}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/10 rounded-lg mx-1 transition-colors">❤️ Wishlist</a>
+            {% if user.is_staff %}<a href="/admin/" class="flex items-center gap-2 px-4 py-2 text-sm text-violet-400 hover:text-violet-300 hover:bg-white/10 rounded-lg mx-1 transition-colors">⚙️ Admin Panel</a>{% endif %}
+            <div class="border-t border-white/10 my-1"></div>
+            <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg mx-1 transition-colors">🚪 Logout</a>
+          </div>
+        </div>
+        {% else %}
+        <a href="{% url 'login' %}" class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-lg hover:bg-white/10 transition-colors">Login</a>
+        <a href="{% url 'signup' %}" class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white rounded-lg transition-colors btn-glow">Get Started</a>
+        {% endif %}
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden md:hidden glass-card border-t border-white/10 px-4 py-4 space-y-1">
+    <a href="{% url 'home' %}" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">🏠 Home</a>
+    <a href="{% url 'book_list' %}" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">📖 All Books</a>
+    <a href="{% url 'book_list' %}?type=bestseller" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">🏆 Bestsellers</a>
+    <a href="{% url 'book_list' %}?type=new" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">✨ New Arrivals</a>
+    <a href="{% url 'book_list' %}?type=audio" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">🎧 Audiobooks</a>
+    <div class="border-t border-white/10 pt-2 mt-2">
+      {% if user.is_authenticated %}
+      <a href="{% url 'profile' %}" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">👤 Profile</a>
+      <a href="{% url 'logout' %}" class="block px-3 py-2 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors">🚪 Logout</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="block px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors">🔑 Login</a>
+      <a href="{% url 'signup' %}" class="block px-3 py-2 rounded-lg bg-violet-600 text-white hover:bg-violet-500 transition-colors font-medium">🚀 Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- Spacer for fixed navbar -->
+<div class="h-16"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TOAST NOTIFICATIONS
+════════════════════════════════════════════════════════════════ -->
+<div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+  {% for message in messages %}
+  <div class="toast-item pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-2xl border animate-slide-up
+    {% if message.tags == 'error' %}bg-red-950/95 border-red-500/30 text-red-200
+    {% elif message.tags == 'success' %}bg-emerald-950/95 border-emerald-500/30 text-emerald-200
+    {% elif message.tags == 'warning' %}bg-amber-950/95 border-amber-500/30 text-amber-200
+    {% else %}bg-gray-900/95 border-violet-500/30 text-gray-200{% endif %}">
+    <span class="text-lg mt-0.5 flex-shrink-0">
+      {% if message.tags == 'error' %}❌{% elif message.tags == 'success' %}✅{% elif message.tags == 'warning' %}⚠️{% else %}💬{% endif %}
+    </span>
+    <p class="text-sm font-medium flex-1">{{ message }}</p>
+    <button onclick="this.parentElement.remove()" class="text-current opacity-50 hover:opacity-100 flex-shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════════════════════ -->
+<main class="flex-1">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NEWSLETTER SECTION
+════════════════════════════════════════════════════════════════ -->
+{% block newsletter %}
+<section class="py-16 px-4">
+  <div class="max-w-2xl mx-auto text-center">
+    <div class="glass-card rounded-3xl p-8 md:p-12 border border-violet-500/20">
+      <div class="text-4xl mb-4">📬</div>
+      <h2 class="font-serif text-2xl md:text-3xl font-bold text-white mb-3">Stay in the Loop</h2>
+      <p class="text-gray-400 mb-6">Get weekly recommendations, new arrivals, and exclusive deals delivered to your inbox.</p>
+      <form action="{% url 'subscribe' %}" method="post" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        {% csrf_token %}
+        <input type="email" name="email" required placeholder="Enter your email address"
+          class="flex-1 px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all text-sm" />
+        <button type="submit" class="px-6 py-3 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all btn-glow text-sm whitespace-nowrap">
+          Subscribe Free
+        </button>
+      </form>
+      <p class="text-xs text-gray-600 mt-4">No spam. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+<!-- ═══════════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════════ -->
+<footer class="border-t border-white/5 bg-gray-950/80 backdrop-blur-sm py-10 px-4">
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+    <div class="md:col-span-2">
+      <a href="{% url 'home' %}" class="flex items-center gap-2 mb-3">
+        <span class="text-2xl">📚</span>
+        <span class="font-serif text-xl font-bold bg-gradient-to-r from-violet-400 to-purple-300 bg-clip-text text-transparent">BookHaven</span>
+      </a>
+      <p class="text-gray-500 text-sm leading-relaxed max-w-xs">Your AI-powered universe of books. Discover, explore, and fall in love with reading all over again.</p>
+    </div>
+    <div>
+      <h4 class="text-white font-semibold mb-3 text-sm uppercase tracking-wider">Explore</h4>
+      <ul class="space-y-2 text-sm text-gray-500">
+        <li><a href="{% url 'book_list' %}" class="hover:text-violet-400 transition-colors">All Books</a></li>
+        <li><a href="{% url 'book_list' %}?type=bestseller" class="hover:text-violet-400 transition-colors">Bestsellers</a></li>
+        <li><a href="{% url 'book_list' %}?type=new" class="hover:text-violet-400 transition-colors">New Arrivals</a></li>
+        <li><a href="{% url 'book_list' %}?type=audio" class="hover:text-violet-400 transition-colors">Audiobooks</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="text-white font-semibold mb-3 text-sm uppercase tracking-wider">Account</h4>
+      <ul class="space-y-2 text-sm text-gray-500">
+        {% if user.is_authenticated %}
+        <li><a href="{% url 'profile' %}" class="hover:text-violet-400 transition-colors">My Profile</a></li>
+        <li><a href="{% url 'cart' %}" class="hover:text-violet-400 transition-colors">My Cart</a></li>
+        <li><a href="{% url 'logout' %}" class="hover:text-violet-400 transition-colors">Logout</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}" class="hover:text-violet-400 transition-colors">Login</a></li>
+        <li><a href="{% url 'signup' %}" class="hover:text-violet-400 transition-colors">Create Account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-2">
+    <p class="text-gray-600 text-xs">© 2025 BookHaven. Built with ❤️ and Django.</p>
+    <p class="text-gray-600 text-xs">Powered by Google Gemini AI ✨</p>
+  </div>
+</footer>
+
+<!-- Custom JS -->
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
