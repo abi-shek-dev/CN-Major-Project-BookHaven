@@ -5,6 +5,9 @@ Production-ready configuration with environment variable support.
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -95,7 +98,7 @@ SESSION_COOKIE_AGE = 86400 * 7  # 7 days
 
 # ─── Google Gemini API ────────────────────────────────────────────────────────
 # Set via environment variable: GEMINI_API_KEY=your_key_here
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyCppjd8XrJT1VniA_pzEkm9VvH2avR1m58')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 
 # ─── Messages ─────────────────────────────────────────────────────────────────
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
