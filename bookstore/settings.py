@@ -95,7 +95,7 @@ SESSION_COOKIE_AGE = 86400 * 7  # 7 days
 
 # ─── Google Gemini API ────────────────────────────────────────────────────────
 # Set via environment variable: GEMINI_API_KEY=your_key_here
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'YOUR_GEMINI_API_KEY_HERE')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyCppjd8XrJT1VniA_pzEkm9VvH2avR1m58')
 
 # ─── Messages ─────────────────────────────────────────────────────────────────
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'

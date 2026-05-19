@@ -48,41 +48,28 @@ CN-Major-Project-3/
 
 ---
 
-## 🚀 Setup Instructions
+## 🚀 How to Run the Code
 
-1. **Activate Virtual Environment** (if not already active):
-   ```bash
+1. **Quick Start Setup**:
+   You can run the provided PowerShell script to create the virtual environment and install dependencies:
+   ```powershell
+   .\build_env.ps1
+   ```
+   *(Alternatively, manually create the venv and run `pip install -r requirements.txt`)*
+
+2. **Activate Virtual Environment**:
+   ```powershell
    .\venv\Scripts\activate
    ```
 
-2. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Configure Environment Variables**:
-   Set your Google Gemini API key to enable AI summaries. You can export it or add it to a `.env` file (if using `python-dotenv`):
-   ```bash
-   set GEMINI_API_KEY=your_actual_api_key_here
-   ```
-
-4. **Run Migrations**:
-   ```bash
-   python manage.py makemigrations store
-   python manage.py migrate
-   ```
-
-5. **Create a Superuser**:
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-6. **Start the Development Server**:
-   ```bash
+3. **Start the Development Server**:
+   ```powershell
    python manage.py runserver
    ```
-   Visit `http://127.0.0.1:8000` to view the store.
-   Visit `http://127.0.0.1:8000/admin` to manage inventory.
+   - **Storefront**: `http://127.0.0.1:8000`
+   - **Admin Dashboard**: `http://127.0.0.1:8000/admin` (Credentials: `admin` / `admin123`)
+
+*Note: The Gemini API key has already been integrated, and the database has been fully patched and synced.*
 
 ---
 
