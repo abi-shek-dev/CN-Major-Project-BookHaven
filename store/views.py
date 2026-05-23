@@ -4,7 +4,6 @@ Clean, modular view functions for all store pages.
 Context processors handle categories + cart_count globally.
 """
 
-import json
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth import login, logout, authenticate

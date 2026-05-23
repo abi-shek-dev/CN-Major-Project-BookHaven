@@ -5,6 +5,7 @@ Enhanced admin with image previews, inline editors, and custom displays.
 
 from django.contrib import admin
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from .models import (
     Category, Book, Subscriber, Cart, CartItem,
     Order, OrderItem, UserProfile, Wishlist, Review
@@ -66,7 +67,7 @@ class BookAdmin(admin.ModelAdmin):
                 '<img src="{}" style="width:38px;height:52px;object-fit:cover;'
                 'border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,0.25)">', url
             )
-        return format_html(
+        return mark_safe(
             '<div style="width:38px;height:52px;background:linear-gradient(135deg,#6c63ff,#a78bfa);'
             'border-radius:5px;display:flex;align-items:center;justify-content:center;'
             'font-size:1.2rem">📚</div>'
@@ -92,7 +93,7 @@ class BookAdmin(admin.ModelAdmin):
             badges.append('<span style="background:#dbeafe;color:#2563eb;padding:1px 8px;border-radius:50px;font-size:.72rem">🎧 Audio</span>')
         if obj.is_featured:
             badges.append('<span style="background:#fce7f3;color:#be185d;padding:1px 8px;border-radius:50px;font-size:.72rem">⭐ Featured</span>')
-        return format_html(' '.join(badges)) if badges else '—'
+        return mark_safe(' '.join(badges)) if badges else '—'
     flags.short_description = 'Flags'
 
 
@@ -105,8 +106,8 @@ class SubscriberAdmin(admin.ModelAdmin):
 
     def active_badge(self, obj):
         if obj.is_active:
-            return format_html('<span style="background:#d1fae5;color:#059669;padding:2px 10px;border-radius:50px;font-size:.8rem">✓ Active</span>')
-        return format_html('<span style="background:#fee2e2;color:#dc2626;padding:2px 10px;border-radius:50px;font-size:.8rem">Inactive</span>')
+            return mark_safe('<span style="background:#d1fae5;color:#059669;padding:2px 10px;border-radius:50px;font-size:.8rem">✓ Active</span>')
+        return mark_safe('<span style="background:#fee2e2;color:#dc2626;padding:2px 10px;border-radius:50px;font-size:.8rem">Inactive</span>')
     active_badge.short_description = 'Status'
 
 
